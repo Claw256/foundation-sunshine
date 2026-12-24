@@ -176,7 +176,9 @@ namespace confighttp::local_auth_token {
       add_entry(material.system_sid, GENERIC_ALL);
       add_entry(material.administrators_sid, GENERIC_READ);
       if (material.user_sid && !EqualSid(material.user_sid, material.administrators_sid)) {
-        add_entry(material.user_sid, GENERIC_READ);
+        // When running standalone as the user (!identity.system), the process itself
+        // owns the file and needs DELETE/WRITE access to atomically rename and rotate it.
+        add_entry(material.user_sid, identity.system ? GENERIC_READ : GENERIC_ALL);
       }
 
       if (SetEntriesInAclW(static_cast<ULONG>(entries.size()), entries.data(), nullptr, &material.acl) != ERROR_SUCCESS) {

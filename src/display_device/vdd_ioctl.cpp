@@ -83,7 +83,8 @@ namespace display_device::vdd_ioctl {
         DIGCF_DEVICEINTERFACE | DIGCF_PRESENT);
 
       if (h_raw == INVALID_HANDLE_VALUE) {
-        BOOST_LOG(debug) << "vdd_ioctl: SetupDiGetClassDevsW failed (err=" << GetLastError() << ")";
+        const DWORD err = GetLastError();
+        BOOST_LOG(debug) << "vdd_ioctl: SetupDiGetClassDevsW failed (err=" << err << ")";
         return {};
       }
 
@@ -114,7 +115,8 @@ namespace display_device::vdd_ioctl {
       DWORD required_size = 0;
       SetupDiGetDeviceInterfaceDetailW(h_dev_info.get(), &iface_data, nullptr, 0, &required_size, nullptr);
       if (required_size == 0) {
-        BOOST_LOG(debug) << "vdd_ioctl: SetupDiGetDeviceInterfaceDetailW size probe failed (err=" << GetLastError() << ")";
+        const DWORD err = GetLastError();
+        BOOST_LOG(debug) << "vdd_ioctl: SetupDiGetDeviceInterfaceDetailW size probe failed (err=" << err << ")";
         return {};
       }
 
@@ -129,7 +131,8 @@ namespace display_device::vdd_ioctl {
             required_size,
             nullptr,
             nullptr)) {
-        BOOST_LOG(debug) << "vdd_ioctl: SetupDiGetDeviceInterfaceDetailW failed (err=" << GetLastError() << ")";
+        const DWORD err = GetLastError();
+        BOOST_LOG(debug) << "vdd_ioctl: SetupDiGetDeviceInterfaceDetailW failed (err=" << err << ")";
         return {};
       }
 
@@ -178,7 +181,8 @@ namespace display_device::vdd_ioctl {
         if (m_handle == INVALID_HANDLE_VALUE) {
           // Interface was enumerated (path resolved) but the kernel still
           // refused to give us a handle. Propagate the failure.
-          BOOST_LOG(warning) << "vdd_ioctl: CreateFileW failed (err=" << GetLastError() << ")";
+          const DWORD err = GetLastError();
+          BOOST_LOG(warning) << "vdd_ioctl: CreateFileW failed (err=" << err << ")";
           return open_result::failed;
         }
         return open_result::success;
@@ -235,7 +239,8 @@ namespace display_device::vdd_ioctl {
       nullptr,
       DIGCF_PRESENT);
     if (h_raw == INVALID_HANDLE_VALUE) {
-      BOOST_LOG(debug) << "vdd_ioctl: display adapter enumeration failed (err=" << GetLastError() << ")";
+      const DWORD err = GetLastError();
+      BOOST_LOG(debug) << "vdd_ioctl: display adapter enumeration failed (err=" << err << ")";
       return {};
     }
 
@@ -346,7 +351,8 @@ namespace display_device::vdd_ioctl {
     if (!ok) {
       // The driver answered the IRP with an error status. Surface it to
       // the caller without retrying a potentially state-changing command.
-      BOOST_LOG(warning) << "vdd_ioctl: DeviceIoControl(IOCTL_VDD_COMMAND) failed (err=" << GetLastError() << ")";
+      const DWORD err = GetLastError();
+      BOOST_LOG(warning) << "vdd_ioctl: DeviceIoControl(IOCTL_VDD_COMMAND) failed (err=" << err << ")";
       return result::failed;
     }
 
@@ -370,7 +376,8 @@ namespace display_device::vdd_ioctl {
       nullptr);
 
     if (!ok) {
-      BOOST_LOG(debug) << "vdd_ioctl: DeviceIoControl(IOCTL_VDD_PING) failed (err=" << GetLastError() << ")";
+      const DWORD err = GetLastError();
+      BOOST_LOG(debug) << "vdd_ioctl: DeviceIoControl(IOCTL_VDD_PING) failed (err=" << err << ")";
       return false;
     }
     return true;
