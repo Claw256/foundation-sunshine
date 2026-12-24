@@ -26,6 +26,8 @@ const PLATFORM_HOT = {
   // the next virtual gamepad created in this process uses the new mode. The Linux and macOS setters are empty and their alloc paths still read the mode
   // parsed at start, so there the save waits for the restart like every other key.
   gamepad: { windows: 'applied by config::update_full_config on Windows (platf::set_global_gamepad_mode); the Linux and macOS setters are empty' },
+  // PyroWave is Windows-only and checked per stream session, so toggling it takes effect on the next connection.
+  pyrowave_enabled: { windows: 'takes effect on the next connection' },
 }
 
 // The keys whose stream value the client decides at every launch. The host copy is the cap, the advertised list or the default, and that copy is still

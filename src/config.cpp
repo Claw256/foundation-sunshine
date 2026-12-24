@@ -581,6 +581,7 @@ namespace config {
     false,  // wgc_disable_secure_desktop (disabled by default for security)
     true,  // dynamic_resolution_follow_display (default: on; matches existing behavior. Set false for legacy clients like PSVita Moonlight.)
     64 * 1024,  // video_pacing_threshold (protect small-queue paths from large frame bursts)
+    true,  // pyrowave_enabled
   };
 
   audio_t audio {
@@ -1106,6 +1107,17 @@ namespace config {
     stream.launch_splash = value;
   }
 
+  /// PyroWave takes effect on the next RTSP DESCRIBE/ANNOUNCE without a restart (a key that is gone from the file is the default, on).
+  template <class Map>
+  void
+  apply_live_pyrowave_enabled(const Map &saved) {
+    bool value = true;
+    if (const auto found = saved.find("pyrowave_enabled"); found != saved.end() && !found->second.empty()) {
+      value = to_bool(found->second);
+    }
+    set_pyrowave_enabled(value);
+  }
+
   void
   int_between_f(std::unordered_map<std::string, std::string> &vars, const std::string &name, std::optional<int> &input, const std::pair<int, int> &range) {
     std::optional<int> temp;
@@ -1547,6 +1559,7 @@ namespace config {
     bool_f(vars, "wgc_disable_secure_desktop", video.wgc_disable_secure_desktop);
     bool_f(vars, "dynamic_resolution_follow_display", video.dynamic_resolution_follow_display);
     int_between_f(vars, "video_pacing_threshold", video.video_pacing_threshold, { 0, 16 * 1024 * 1024 });
+    bool_f(vars, "pyrowave_enabled", video.pyrowave_enabled);
     bool_f(vars, "vdd_keep_enabled", video.vdd_keep_enabled);
     bool_f(vars, "vdd_headless_create", video.vdd_headless_create_enabled);
     bool_f(vars, "vdd_reuse", video.vdd_reuse);
@@ -2153,6 +2166,7 @@ namespace config {
         if (updates.contains("clients")) sync_clients_config_locked(configMap, deleted);
         // the file already has the style that was asked for, and the host may still be showing another one (the file was edited by hand): the style that was asked for is put in force
         if (updates.contains("generated_cover_style")) apply_live_generated_cover_style(configMap);
+        if (updates.contains("pyrowave_enabled")) apply_live_pyrowave_enabled(configMap);
         BOOST_LOG(info) << "Config unchanged, skip writing";
         return true;
       }
@@ -2177,6 +2191,7 @@ namespace config {
         platf::set_global_gamepad_mode(gamepad == configMap.end() ? "auto"sv : std::string_view { gamepad->second });
       }
       if (updates.contains("launch_splash")) apply_live_launch_splash(configMap);
+      if (updates.contains("pyrowave_enabled")) apply_live_pyrowave_enabled(configMap);
       if (updates.contains("generated_cover_style")) apply_live_generated_cover_style(configMap);
       BOOST_LOG(info) << "Config updated successfully";
       return true;
@@ -2230,6 +2245,16 @@ namespace config {
   void
   set_host_max_bitrate_kbps(int kbps) {
     std::atomic_ref<int>(video.max_bitrate).store(std::max(0, kbps), std::memory_order_relaxed);
+  }
+
+  bool
+  pyrowave_enabled() {
+    return std::atomic_ref<bool>(video.pyrowave_enabled).load(std::memory_order_relaxed);
+  }
+
+  void
+  set_pyrowave_enabled(bool enabled) {
+    std::atomic_ref<bool>(video.pyrowave_enabled).store(enabled, std::memory_order_relaxed);
   }
 
   std::string
@@ -2360,6 +2385,7 @@ namespace config {
       const auto gamepad = resultMap.find("gamepad");
       platf::set_global_gamepad_mode(gamepad == resultMap.end() ? "auto"sv : std::string_view { gamepad->second });
       apply_live_launch_splash(resultMap);
+      apply_live_pyrowave_enabled(resultMap);
       apply_live_generated_cover_style(resultMap);
 
       return true;

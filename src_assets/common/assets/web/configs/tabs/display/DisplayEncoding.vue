@@ -5,6 +5,7 @@ import { MBanner, MButton, MChoiceCards, MDialog, MExpander, MFooter, MGroup, MI
 import { lazyPane } from '../../../utils/lazyPane.js'
 import BitrateControl from '../audiovideo/BitrateControl.vue'
 import CfgExpert from '../../../components/cfg/CfgExpert.vue'
+import CfgSwitch from '../../../components/cfg/CfgSwitch.vue'
 import EncoderMatrix from '../encoders/EncoderMatrix.vue'
 import { useSettingsLive } from '../../../composables/useSettingsLive.js'
 import { FORMATS, useCodecSelection } from '../../../composables/useCodecFormat.js'
@@ -112,6 +113,12 @@ const vendorName = computed(() => (shown.value ? NAME[shown.value] || encoderLab
     <component :is="COMPONENTS[shown]" :key="shown" :platform="platform" :config="config" />
   </MExpander>
   <MFooter v-else-if="!chosenTab">{{ $t('config.encoder_auto_none') }}</MFooter>
+
+  <MSection v-if="platform === 'windows'" :title="$t('config.pyrowave_enabled')">
+    <MGroup>
+      <CfgSwitch :config="config" k="pyrowave_enabled" :on="true" :off="false" def="true" />
+    </MGroup>
+  </MSection>
 
   <MSection v-if="platform === 'linux'" :title="$t('config.vaapi_strict_rc_buffer')">
     <MGroup>

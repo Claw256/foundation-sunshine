@@ -48,6 +48,17 @@ test('gamepad applies at once only where the host implements the setter: the nex
   setRestartPlatform('')
 })
 
+test('pyrowave_enabled takes effect on the next connection on Windows and waits for a restart elsewhere', () => {
+  for (const platform of ['linux', 'macos', '', 'unknown']) {
+    setRestartPlatform(platform)
+    assert.equal(needsRestart('pyrowave_enabled'), true, `${platform || 'unknown'}: PyroWave is Windows-only, waits for the restart`)
+  }
+  setRestartPlatform('windows')
+  assert.equal(needsRestart('pyrowave_enabled'), false)
+  assert.ok(HOT_KEYS.includes('pyrowave_enabled'))
+  setRestartPlatform('')
+})
+
 test('notify_pre_releases is parsed at start but nothing in the running process reads it: the page reads the saved file', () => {
   assert.equal(needsRestart('notify_pre_releases'), false)
 })

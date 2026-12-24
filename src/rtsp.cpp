@@ -1439,7 +1439,7 @@ namespace rtsp_stream {
     // actually selects the format there. A host whose probe fails stops
     // advertising for the rest of the process, and the client falls back to a
     // legacy format on its next connection.
-    if (pyrowave::may_advertise()) {
+    if (config::pyrowave_enabled() && pyrowave::may_advertise()) {
       // Select PyroWave only through the versioned x-ss-pyrowave contract.
       // Do not put its out-of-range numeric ID in the legacy bitStreamFormat
       // attribute, which older clients may parse.
@@ -2069,12 +2069,18 @@ namespace rtsp_stream {
                         << ", chroma=" << (monitor.chromaSamplingType == 0 ? "4:2:0"sv : "4:4:4"sv)
                         << ", encoderCscMode=" << monitor.encoderCscMode;
       }
-      if (pyrowave::is_experimental_video_format(static_cast<std::uint32_t>(monitor.videoFormat)) &&
-          (!pyrowave::is_server_video_format_available(static_cast<std::uint32_t>(monitor.videoFormat)) ||
-            !pyrowave::is_server_runtime_available())) {
-        BOOST_LOG(warning) << "Rejecting experimental PyroWave video format: server encoder is not available"sv;
-        respond(sock, session, &option, 415, "UNSUPPORTED MEDIA TYPE", req->sequenceNumber, {});
-        return;
+      if (pyrowave::is_experimental_video_format(static_cast<std::uint32_t>(monitor.videoFormat))) {
+        if (!config::pyrowave_enabled()) {
+          BOOST_LOG(warning) << "Rejecting experimental PyroWave video format: disabled in host configuration"sv;
+          respond(sock, session, &option, 415, "UNSUPPORTED MEDIA TYPE", req->sequenceNumber, {});
+          return;
+        }
+        if (!pyrowave::is_server_video_format_available(static_cast<std::uint32_t>(monitor.videoFormat)) ||
+            !pyrowave::is_server_runtime_available()) {
+          BOOST_LOG(warning) << "Rejecting experimental PyroWave video format: server encoder is not available"sv;
+          respond(sock, session, &option, 415, "UNSUPPORTED MEDIA TYPE", req->sequenceNumber, {});
+          return;
+        }
       }
       if (pyrowave::is_experimental_video_format(static_cast<std::uint32_t>(monitor.videoFormat))) {
         const auto is_bt709 = (monitor.encoderCscMode >> 1) == 1;

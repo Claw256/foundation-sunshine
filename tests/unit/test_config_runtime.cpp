@@ -397,3 +397,50 @@ TEST(ConfigRuntime, SavedTelemetryAndGuideStateAreRecognizedAtStartup) {
     EXPECT_EQ(std::ranges::find(problems, message) != problems.end(), key == "telemetry_error") << key;
   }
 }
+
+TEST(ConfigRuntime, PyroWaveEnabledDefaultsParsesAndHotUpdates) {
+  temporary_clients_config_t temporary_config;
+  const bool original = config::pyrowave_enabled();
+  struct restore_t {
+    bool value;
+    ~restore_t() { config::set_pyrowave_enabled(value); }
+  } restore { original };
+
+  EXPECT_TRUE(config::pyrowave_enabled());
+
+  ASSERT_EQ(temporary_config.parse({ "pyrowave_enabled=false" }), 0);
+  EXPECT_FALSE(config::pyrowave_enabled());
+
+  ASSERT_EQ(temporary_config.parse({ "pyrowave_enabled=true" }), 0);
+  EXPECT_TRUE(config::pyrowave_enabled());
+
+  // Clear command-line overrides before exercising live config saves.
+  ASSERT_EQ(temporary_config.parse({}), 0);
+  EXPECT_TRUE(config::pyrowave_enabled());
+
+  ASSERT_TRUE(config::update_full_config({ { "pyrowave_enabled", "disabled" } }));
+  EXPECT_FALSE(config::pyrowave_enabled());
+
+  ASSERT_TRUE(config::update_full_config({ { "pyrowave_enabled", "enabled" } }));
+  EXPECT_TRUE(config::pyrowave_enabled());
+
+  ASSERT_TRUE(config::update_full_config({ { "pyrowave_enabled", "false" } }));
+  EXPECT_FALSE(config::pyrowave_enabled());
+
+  // Omitting pyrowave_enabled on full save restores default true.
+  ASSERT_TRUE(config::update_full_config({ { "sunshine_name", "retained" } }));
+  EXPECT_TRUE(config::pyrowave_enabled());
+
+  ASSERT_TRUE(config::update_config({ { "pyrowave_enabled", "false" } }));
+  EXPECT_FALSE(config::pyrowave_enabled());
+
+  ASSERT_TRUE(config::update_config({ { "pyrowave_enabled", "true" } }));
+  EXPECT_TRUE(config::pyrowave_enabled());
+
+  ASSERT_TRUE(config::update_config({ { "pyrowave_enabled", "disabled" } }));
+  EXPECT_FALSE(config::pyrowave_enabled());
+
+  // Clearing pyrowave_enabled on partial save restores default true.
+  ASSERT_TRUE(config::update_config({ { "pyrowave_enabled", "" } }));
+  EXPECT_TRUE(config::pyrowave_enabled());
+}

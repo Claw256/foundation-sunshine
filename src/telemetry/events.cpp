@@ -994,6 +994,7 @@ namespace telemetry {
         { "mat_live", { "enabled", "disabled", "true", "false" } },
         { "vdd_keep_enabled", { "enabled", "disabled", "true", "false" } },
         { "vdd_reuse", { "enabled", "disabled", "true", "false" } },
+        { "pyrowave_enabled", { "enabled", "disabled", "true", "false" } },
         { "nvenc_preset", { "1", "2", "3", "4", "5", "6", "7" } },
         { "sw_preset", { "ultrafast", "superfast", "veryfast", "faster", "fast", "medium", "slow", "slower", "veryslow" } },
         { "minimum_fps_target", {}, 10 },

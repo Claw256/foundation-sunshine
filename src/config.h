@@ -143,6 +143,7 @@ namespace config {
     bool wgc_disable_secure_desktop;  // Auto-disable UAC secure desktop when using WGC capture
     bool dynamic_resolution_follow_display;  // If true, follow mid-stream host display resolution changes and notify client via extension; if false, keep initial stream resolution and let scaler handle changes (compatible with legacy clients like PSVita Moonlight that don't implement the extension)
     int video_pacing_threshold;  // Minimum encoded frame size in bytes for UDP pacing; 0 disables the additional pacing path
+    bool pyrowave_enabled;  // Allow advertising and negotiating the experimental PyroWave video codec
   };
 
   struct audio_t {
@@ -379,6 +380,15 @@ namespace config {
   host_max_bitrate_kbps();
   void
   set_host_max_bitrate_kbps(int kbps);
+
+  /**
+   * Whether the host advertises and accepts the experimental PyroWave video codec (the `pyrowave_enabled` setting, default true).
+   * Read on RTSP threads while configuration saves can update it live, so readers ask here via relaxed atomics.
+   */
+  bool
+  pyrowave_enabled();
+  void
+  set_pyrowave_enabled(bool enabled);
 
   /**
    * The style the generated covers follow (the `generated_cover_style` setting). It is read by the HTTP handlers while the configuration can be saved, so every reader asks here:

@@ -166,6 +166,7 @@ const DEFAULT_TABS = [
       input_activity_boost_window_ms: 150,
       downscaling_quality: 'balanced',
       vaapi_strict_rc_buffer: false,
+      pyrowave_enabled: true,
       hevc_mode: 0,
       av1_mode: 0,
       capture: '',
@@ -367,6 +368,7 @@ const BOOLEAN_SWITCH_KEYS = [
   'wgc_disable_secure_desktop',
   'input_activity_boost',
   'vaapi_strict_rc_buffer',
+  'pyrowave_enabled',
 ]
 
 const RISK_SEVERITY_WEIGHT = {
